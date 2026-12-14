@@ -64,6 +64,18 @@ These are the versions reported by the experiment runtime, not a complete depend
 
 ## Running the notebook
 
+For Windows/PowerShell, set the three environment variables before launching Jupyter (edit the dataset directory to match your installation):
+
+```powershell
+$env:HAM10000_DATA_ROOT = "D:\\datasets\\HAM10000"
+$env:HAM10000_WORK_DIR = "$PWD\\run_outputs"
+$env:HAM10000_CACHE_DIR = "$env:TEMP\\ham224"
+pip install -r requirements.txt
+jupyter lab notebooks\\research-methodology-89-60.ipynb
+```
+
+The dataset root should contain `HAM10000_metadata.csv`, `HAM10000_images_part_1`, and `HAM10000_images_part_2`. In Kaggle, the notebook keeps its original Kaggle paths by default.
+
 1. Obtain HAM10000 independently and make the image folders and metadata CSV available in your environment.
 2. Open `notebooks/research-methodology-89-60.ipynb` in Kaggle or a compatible Jupyter environment.
 3. Update the dataset input path. The original notebook uses a Kaggle path under `/kaggle/input/datasets/kmader/skin-cancer-mnist-ham10000`.
