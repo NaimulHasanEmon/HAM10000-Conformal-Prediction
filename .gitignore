@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local datasets and sensitive/local paths
+data/HAM10000/
+data/ham10000/
+*.7z
+*.tar
+*.tar.gz
+
+# Large model files: track with Git LFS only when intentionally releasing
+*.pt
+*.pth
+*.ckpt
+
+# Local temporary outputs
+tmp/
+temp/
