@@ -67,11 +67,14 @@ These are the versions reported by the experiment runtime, not a complete depend
 For Windows/PowerShell, set the three environment variables before launching Jupyter (edit the dataset directory to match your installation):
 
 ```powershell
-$env:HAM10000_DATA_ROOT = "D:\\datasets\\HAM10000"
-$env:HAM10000_WORK_DIR = "$PWD\\run_outputs"
-$env:HAM10000_CACHE_DIR = "$env:TEMP\\ham224"
+$env:HAM10000_DATA_ROOT = "D:\datasets\HAM10000"
+$env:HAM10000_WORK_DIR = "$PWD\run_outputs"
+$env:HAM10000_CACHE_DIR = "$env:TEMP\ham224"
+# First install PyTorch + torchvision using a build compatible with your OS/CUDA setup.
+# Official selector: https://pytorch.org/get-started/locally/
+pip install torch torchvision
 pip install -r requirements.txt
-jupyter lab notebooks\\research-methodology-89-60.ipynb
+jupyter lab notebooks\research-methodology-89-60.ipynb
 ```
 
 The dataset root should contain `HAM10000_metadata.csv`, `HAM10000_images_part_1`, and `HAM10000_images_part_2`. In Kaggle, the notebook keeps its original Kaggle paths by default.
