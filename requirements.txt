@@ -1,0 +1,11 @@
+# Initial environment specification.
+# This file is a starting point, not a fully validated lockfile.
+torch==2.11.0
+torchvision==0.26.0
+scikit-learn==1.6.1
+numpy
+pandas
+Pillow
+matplotlib
+seaborn
+tqdm
