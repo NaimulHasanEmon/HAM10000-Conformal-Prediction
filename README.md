@@ -64,28 +64,16 @@ These are the versions reported by the experiment runtime, not a complete depend
 
 ## Running the notebook
 
-For Windows/PowerShell, set the three environment variables before launching Jupyter (edit the dataset directory to match your installation):
+The notebook was developed and executed in Kaggle. The default dataset, working, and image-cache paths in the notebook are Kaggle-specific. To reproduce the original run, attach the HAM10000 dataset in Kaggle and execute the notebook from top to bottom.
 
-```powershell
-$env:HAM10000_DATA_ROOT = "D:\datasets\HAM10000"
-$env:HAM10000_WORK_DIR = "$PWD\run_outputs"
-$env:HAM10000_CACHE_DIR = "$env:TEMP\ham224"
-# First install PyTorch + torchvision using a build compatible with your OS/CUDA setup.
-# Official selector: https://pytorch.org/get-started/locally/
-pip install torch torchvision
+For a local Jupyter environment, edit the `DATA_ROOT`, `WORK_DIR`, and `CACHE_DIR` assignments in the notebook's setup cells to point to your local dataset and output directories before running. Install a PyTorch/torchvision build appropriate for your operating system and CUDA setup using the [official PyTorch installation selector](https://pytorch.org/get-started/locally/), then install the remaining packages:
+
+```bash
 pip install -r requirements.txt
-jupyter lab notebooks\research-methodology-89-60.ipynb
+jupyter lab notebooks/research-methodology-89-60.ipynb
 ```
 
-The dataset root should contain `HAM10000_metadata.csv`, `HAM10000_images_part_1`, and `HAM10000_images_part_2`. In Kaggle, the notebook keeps its original Kaggle paths by default.
-
-1. Obtain HAM10000 independently and make the image folders and metadata CSV available in your environment.
-2. Open `notebooks/research-methodology-89-60.ipynb` in Kaggle or a compatible Jupyter environment.
-3. Update the dataset input path. The original notebook uses a Kaggle path under `/kaggle/input/datasets/kmader/skin-cancer-mnist-ham10000`.
-4. Run the notebook cells in order. The original notebook writes intermediate artifacts to `/kaggle/working` and uses a temporary image cache under `/tmp/ham224`.
-5. Review the generated files and compare them with the released tables and figures.
-
-A CUDA-capable GPU is recommended for model training. Re-running the full training workflow requires substantial compute and storage.
+The dataset root should contain `HAM10000_metadata.csv`, `HAM10000_images_part_1`, and `HAM10000_images_part_2`. The original Kaggle notebook path is `/kaggle/input/datasets/kmader/skin-cancer-mnist-ham10000`. A CUDA-capable GPU is recommended; rerunning the full training workflow requires substantial compute and storage.
 
 ## Repository artifacts
 
