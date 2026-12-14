@@ -4,18 +4,20 @@ A multimodal deep-learning and conformal-prediction research project for skin-le
 
 ## Project status
 
-This repository is being organized from the research notebook and experiment exports. The initial release will include the notebook, configuration, publication figures, tabular results, prediction outputs, and selected model checkpoints where distribution is feasible.
+This public repository contains the research notebook and will preserve the experiment exports used in the associated manuscript. The repository is being populated from the original Kaggle/Windows experiment directory. Some large model checkpoints may be distributed through Git LFS or a separate research-data repository.
 
-> **Reproducibility and interpretation notice:** Reported results depend on the exact data split, preprocessing, model weights, calibration procedure, and software environment. Review the methods and limitations before interpreting coverage claims or using the models.
+> **Research-use notice:** This is an experimental research implementation, not a clinically validated diagnostic device. Predictions must not be used to make clinical decisions.
 
 ## Method overview
 
-The research workflow combines dermatoscopic images and clinical metadata using two image backbones:
+The notebook combines dermatoscopic images and clinical metadata using two ImageNet-pretrained image backbones:
 
 - ConvNeXt-Tiny
 - Swin-Tiny
 
-The notebook implements lesion-grouped data partitioning and five-fold training workflows, followed by prediction aggregation, probability calibration, and conformal prediction analyses.
+The multimodal models use age (including a missingness indicator), sex, and anatomical localization as clinical metadata. Images are processed at 224 × 224 pixels. The training pipeline uses lesion-grouped data partitioning and five-fold cross-validation.
+
+The main multimodal experiment comprises five ConvNeXt-Tiny fold models and five Swin-Tiny fold models (10 model runs). The notebook also includes Fold-0 vision-only ablation runs. Evaluation uses lesion-level aggregation and four-view test-time augmentation.
 
 The conformal methods investigated include:
 
@@ -24,33 +26,31 @@ The conformal methods investigated include:
 - Regularized Adaptive Prediction Sets (RAPS)
 - Mondrian/class-conditional conformal prediction
 
-Additional analyses include discrimination and calibration, per-class performance and coverage, calibration-size sensitivity, triage comparisons, noisy calibration, and subgroup audits.
+Additional analyses include discrimination and probability calibration, per-class performance and coverage, calibration-size sensitivity, triage comparisons, noisy calibration, and subgroup audits.
 
-## Repository layout
+## Dataset and split
 
-```text
-.
-├── notebooks/       # Main research notebook
-├── configs/         # Post-processing and deployment configuration
-├── data/            # Split metadata; HAM10000 images are not redistributed here
-├── models/          # Model checkpoints (large files may be hosted separately)
-├── outputs/
-│   ├── predictions/ # Saved predictions and conformal outputs
-│   ├── cache/       # Intermediate cached arrays, when needed
-│   └── raw/         # Raw experiment CSV outputs
-├── tables/          # Publication tables as CSV
-└── figures/         # Publication figures
-```
+This project uses HAM10000, which contains 10,015 dermatoscopic images from seven diagnostic categories. The notebook checks for 7,470 unique lesion identifiers and constructs lesion-grouped partitions:
 
-## Dataset
+| Partition | Unique lesions |
+|---|---:|
+| OOF/train-validation pool | 6,403 |
+| Untouched test set | 1,067 |
+| Total | 7,470 |
 
-This project uses HAM10000. The image dataset is not included in this repository. Obtain it from its original distribution source and comply with its terms of use.
+The OOF predictions are assembled from the held-out fold predictions across five lesion-grouped folds. The test set remains separate from those OOF predictions.
 
-The split metadata will be provided separately. Image paths may need to be mapped to the local directory containing the downloaded images.
+**The original HAM10000 images are not redistributed in this repository.** Obtain the dataset independently from its source and review the current data-use terms before using it. The split manifest is provided as metadata; image paths are environment-specific and are intentionally omitted from the portable repository copy.
+
+Dataset source: [Harvard Dataverse — HAM10000](https://doi.org/10.7910/DVN/DBW86T).
+
+Recommended dataset publication citation:
+
+Tschandl, P., Rosendahl, C., & Kittler, H. (2018). The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions. *Scientific Data*, 5, 180161. https://doi.org/10.1038/sdata.2018.161
 
 ## Environment
 
-The reported Kaggle environment was:
+The reported Kaggle execution environment was:
 
 | Component | Version |
 |---|---|
@@ -60,46 +60,55 @@ The reported Kaggle environment was:
 | scikit-learn | 1.6.1 |
 | GPU | NVIDIA Tesla T4 |
 
-These versions describe the reported run environment; they are not yet a tested lockfile or guarantee that every dependency is captured. See `requirements.txt` for the initial dependency specification.
+These are the versions reported by the experiment runtime, not a complete dependency lockfile. See `requirements.txt` for the initial list of non-PyTorch Python dependencies. Kaggle may provide the CUDA-enabled PyTorch packages in its preconfigured runtime.
 
 ## Running the notebook
 
-1. Download HAM10000 and make its images and metadata available in your environment.
-2. Open `notebooks/research-methodology-89-60.ipynb` in a compatible Jupyter or Kaggle environment.
-3. Update the dataset path configuration to match your local HAM10000 location.
-4. Install the required packages.
-5. Execute the notebook cells in order.
+1. Obtain HAM10000 independently and make the image folders and metadata CSV available in your environment.
+2. Open `notebooks/research-methodology-89-60.ipynb` in Kaggle or a compatible Jupyter environment.
+3. Update the dataset input path. The original notebook uses a Kaggle path under `/kaggle/input/datasets/kmader/skin-cancer-mnist-ham10000`.
+4. Run the notebook cells in order. The original notebook writes intermediate artifacts to `/kaggle/working` and uses a temporary image cache under `/tmp/ham224`.
+5. Review the generated files and compare them with the released tables and figures.
 
-Training deep-learning models requires a supported GPU for practical execution. Some notebook cells produce saved intermediate files and publication exports.
+A CUDA-capable GPU is recommended for model training. Re-running the full training workflow requires substantial compute and storage.
 
-## Results and artifacts
+## Repository artifacts
 
-The repository is intended to provide:
+The repository is organized to contain:
 
-- Dataset split metadata
-- Out-of-fold and test prediction exports
-- Calibrated probability and conformal result arrays
-- CSV tables used for manuscript reporting
-- Publication figures
-- Selected model checkpoints or external checkpoint download instructions
+- `notebooks/`: original research notebook
+- `configs/`: post-processing/deployment configuration
+- `data/`: portable lesion-grouped split manifest (not the source images)
+- `models/checkpoints/`: selected model checkpoints and deployment bundle
+- `outputs/predictions/`: OOF/test prediction exports and calibrated/conformal arrays
+- `outputs/cache/`: cached fold-level prediction arrays
+- `outputs/raw/`: raw cell-level CSV experiment outputs
+- `outputs/early_pipeline/`: earlier/intermediate analysis CSV exports
+- `tables/`: the 12 publication tables in CSV format
+- `figures/`: the four main publication figures
+- `figures/supplementary/`: additional architecture, confusion-matrix, Grad-CAM, and diagnostic figures
 
-Artifacts should be interpreted together with the notebook and the associated experimental protocol. Do not assume that cached prediction outputs are interchangeable with model checkpoints or that a checkpoint reproduces every fold of the ensemble.
+### Checkpoint scope
 
-## Important methodological note
+The currently available individual checkpoints are the Fold-0 ConvNeXt-Tiny and Fold-0 Swin-Tiny models. The file `ham10000_conformal_ensemble_bundle.pt` contains those Fold-0 model state dictionaries together with metadata and Mondrian quantiles, as exported by the notebook. **It is not the complete set of all ten fold-specific model checkpoints.** Cached fold-level probability arrays are prediction artifacts, not model weights.
 
-Probability calibration and conformal calibration must be implemented and described in a way that supports the intended statistical guarantees. In particular, fitting a calibration transformation and evaluating conformal scores on the same observations can require additional methodological justification. Consult the notebook and accompanying methods description before treating empirical coverage as a formal guarantee.
+## Statistical calibration note
+
+In the current notebook's later analysis block, temperature scaling is fitted using all 6,403 OOF lesion labels. The resulting temperature-scaled OOF probabilities are then reused to compute conformal calibration quantiles. The RAPS configuration is also selected using resampling within the OOF pool.
+
+This reuse of observations for fitting/tuning and conformal quantile estimation requires careful statistical treatment. The standard split-conformal finite-sample guarantee does not automatically follow merely because the base predictions are out-of-fold. The reported coverage should therefore be described as empirical unless the procedure is revised or a suitable theoretical justification is established. Do not interpret this repository's current calibration pipeline as establishing a formal coverage guarantee without that review.
 
 ## Limitations
 
-- The experiments use HAM10000; external validation on independent clinical datasets is not claimed here.
-- Dataset and subgroup composition affect the interpretation of performance and coverage.
-- The released notebook and outputs are research artifacts, not a clinically validated diagnostic device.
-- Checkpoint availability may be limited by file-size constraints; see the repository's model documentation for the release arrangement.
+- The experiments use HAM10000; independent external validation on another clinical dataset is not included.
+- Dataset composition and small subgroup sample sizes affect the interpretation of subgroup estimates.
+- Conformal prediction sets quantify a form of statistical uncertainty under assumptions; they do not establish clinical safety.
+- Reproducibility depends on the exact data version, split manifest, preprocessing, software stack, model states, and random seeds.
 
 ## Citation
 
-A formal citation will be added when the associated manuscript has its final bibliographic details. Until then, please cite the repository URL and the relevant manuscript/preprint when available.
+A manuscript citation will be added when the associated paper has final bibliographic details. Until then, cite the repository URL and the HAM10000 dataset publication above.
 
 ## License
 
-A repository license has not yet been selected. Until a license is added, all rights are reserved by the respective copyright holders. Do not assume the code, model weights, or data may be reused or redistributed under an open-source license.
+No repository-wide license has been selected yet. Until a license is added, all rights are reserved by the respective copyright holders. This repository does not grant rights to the HAM10000 dataset or third-party components. Review the dataset and dependency terms separately before reuse or redistribution.
